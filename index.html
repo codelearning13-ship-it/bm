@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BM Stock Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07101f;--card:#0d1e35;--card2:#0a1828;
+  --border:rgba(56,189,248,0.10);--border2:rgba(56,189,248,0.18);
+  --cyan:#38bdf8;--cyan2:rgba(56,189,248,0.08);--cyan3:rgba(56,189,248,0.16);
+  --success:#22d3a5;--danger:#f87171;--text:#e2eaf4;--muted:#4d6a8a;--r:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:48px 20px 80px}
+.kiosk{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
+
+/* header */
+.header{text-align:center;margin-bottom:40px}
+.logo-ring{width:72px;height:72px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--cyan2);margin:0 auto 18px}
+.header h1{font-size:30px;font-weight:700;letter-spacing:-0.6px}
+.header p{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;margin-top:5px;letter-spacing:.3px}
+
+/* pages */
+.page{width:100%;display:none;flex-direction:column;gap:12px}
+.page.active{display:flex}
+
+/* home */
+.home-grid{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.home-btn{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;cursor:pointer;display:flex;align-items:center;gap:16px;text-align:left;transition:all .17s;width:100%;color: #ffffff;}
+.home-btn:hover{border-color:var(--border2);background:var(--cyan2);transform:translateX(2px)}
+.home-btn:active{transform:translateX(0) scale(.99)}
+.btn-icon{width:44px;height:44px;border-radius:10px;background:var(--cyan2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.btn-label h3{font-size:16px;font-weight:600;margin-bottom:3px}
+.btn-label p{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* card */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;width:100%}
+.card-title{font-size:19px;font-weight:700;margin-bottom:20px;letter-spacing:-0.3px}
+
+/* back */
+.back{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:13px;padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;margin-bottom:4px;font-family:'Inter',sans-serif}
+.back:hover{color:var(--text);border-color:var(--border2)}
+
+/* form */
+label{display:block;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px}
+select,input[type="number"]{width:100%;height:50px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;font-family:'Inter',sans-serif;padding:0 14px;outline:none;appearance:none;-webkit-appearance:none;transition:border-color .15s}
+select:focus,input[type="number"]:focus{border-color:var(--cyan)}
+.field{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* buttons */
+.primary{width:100%;height:52px;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:all .17s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.primary:active{transform:translateY(0)}
+.cyan-btn{background:var(--cyan);color:#e8eaed}
+.success-btn{background:var(--success);color:#e1e5ed}
+.danger-btn{background:var(--danger);color:#ecf0f7}
+.add-more{width:100%;height:46px;border:1px dashed rgba(56,189,248,0.25);background:transparent;color:var(--cyan);font-size:14px;font-family:'Inter',sans-serif;font-weight:500;border-radius:12px;cursor:pointer;transition:.15s;margin-top:4px}
+.add-more:hover{border-color:var(--cyan);background:var(--cyan2)}
+
+/* item row */
+.item-row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px}
+.row-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.row-tag{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--cyan);background:var(--cyan2);border:1px solid var(--border2);padding:3px 10px;border-radius:20px;letter-spacing:.4px}
+.del-btn{background:transparent;border:none;color:#f87171;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:6px;transition:.1s}
+.del-btn:hover{background:rgba(248,113,113,.12)}
+.divider{height:1px;background:var(--border);width:100%;margin:14px 0 0}
+
+/* result */
+.result{margin-top:8px;padding:18px;border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:13px}
+.r-success{background:rgba(34,211,165,.08);border:1px solid rgba(34,211,165,.22);color:var(--success)}
+.r-error{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.22);color:var(--danger)}
+.r-info{background:var(--cyan2);border:1px solid var(--border2)}
+.r-info .qty{font-size:56px;font-weight:700;font-family:'Inter',sans-serif;color:var(--cyan);line-height:1;margin:10px 0 4px}
+.r-info .mat{font-size:15px;font-weight:600;font-family:'Inter',sans-serif;color:var(--text);margin-bottom:2px}
+.r-info .sub{color:var(--muted);font-size:12px}
+.r-msg{font-size:14px;font-family:'Inter',sans-serif;font-weight:600;margin-bottom:4px}
+
+/* spinner */
+.spin{width:17px;height:17px;border:2.5px solid rgba(7,16,31,.3);border-top-color:#07101f;border-radius:50%;animation:sp .55s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── COMBOBOX (searchable material picker) ── */
+.combo{position:relative;width:100%}
+.combo-input{
+  width:100%;height:50px;background:var(--card2);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:15px;font-family:'Inter',sans-serif;
+  padding:0 36px 0 14px;outline:none;transition:border-color .15s;
+  cursor:text;
+}
+.combo-input:focus{border-color:var(--cyan)}
+.combo-input::placeholder{color:var(--muted)}
+.combo-arrow{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:12px;pointer-events:none;
+}
+.combo-list{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:#0d1e35;border:1px solid var(--border2);
+  border-radius:10px;max-height:220px;overflow-y:auto;
+  z-index:999;display:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.combo-list.open{display:block}
+.combo-item{
+  padding:11px 14px;font-size:14px;cursor:pointer;
+  border-bottom:1px solid var(--border);transition:background .1s;
+  color:var(--text);
+}
+.combo-item:last-child{border-bottom:none}
+.combo-item:hover,.combo-item.active{background:var(--cyan3);color:var(--cyan)}
+.combo-item mark{background:transparent;color:var(--cyan);font-weight:600}
+.combo-empty{padding:12px 14px;color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace}
+
+/* scrollbar for dropdown */
+.combo-list::-webkit-scrollbar{width:4px}
+.combo-list::-webkit-scrollbar-track{background:transparent}
+.combo-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="kiosk">
+
+  <div class="header">
+    <div class="logo-ring">📦</div>
+    <h1>BM Stock Manager</h1>
+    <p>Inventory Control Panel</p>
+  </div>
+
+  <!-- HOME -->
+  <div id="pgHome" class="page active">
+    <div class="home-grid">
+      <button class="home-btn" onclick="show('pgCheck')">
+        <div class="btn-icon">🔍</div>
+        <div class="btn-label"><h3>Check Stock</h3><p>Look up current quantity</p></div>
+      </button>
+      <button class="home-btn" onclick="show('pgAdd')">
+        <div class="btn-icon">➕</div>
+        <div class="btn-label"><h3>Add Stock</h3><p>Receive new inventory</p></div>
+      </button>
+      <button class="home-btn" onclick="show('pgDeduct')">
+        <div class="btn-icon">➖</div>
+        <div class="btn-label"><h3>Deduct Stock</h3><p>Dispatch / use inventory</p></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- CHECK -->
+  <div id="pgCheck" class="page">
+    <button class="back" onclick="show('pgHome')">← Back</button>
+    <div class="card">
+      <div class="card-title">Check Stock</div>
+      <div class="field"><label>Category</label>
+        <select id="c_cat" onchange="syncSizes('c_cat','c_size','c_name')">
+          <option value="Tiles">Tiles</option>
+          <option value="Adhesive">Adhesive</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Size</label>
+          <select id="c_size" onchange="loadCombo('c_cat','c_size','c_name')"></select>
+        </div>
+        <div class="field"><label>Material</label>
+          <div class="combo" id="combo_c_name">
+            <input class="combo-input" id="c_name_input" placeholder="Search material…" autocomplete="off" oninput="filterCombo('c_name')" onfocus="openCombo('c_name')" onkeydown="comboKey(event,'c_name')">
+            <span class="combo-arrow">▼</span>
+            <div class="combo-list" id="c_name_list"></div>
+          </div>
+          <input type="hidden" id="c_name">
+        </div>
+      </div>
+      <button class="primary cyan-btn" id="checkBtn" onclick="checkStock()">Check Stock</button>
+      <div id="check_res"></div>
+    </div>
+  </div>
+
+  <!-- ADD -->
+  <div id="pgAdd" class="page">
+    <button class="back" onclick="show('pgHome')">← Back</button>
+    <div class="card">
+      <div class="card-title">Add Stock</div>
+      <div id="addContainer"></div>
+      <button class="add-more" onclick="addRow('add')">+ Add Another Item</button>
+      <div class="divider"></div>
+      <button class="primary success-btn" id="addBtn" onclick="submitBulk('add')">Save Stock</button>
+      <div id="add_res"></div>
+    </div>
+  </div>
+
+  <!-- DEDUCT -->
+  <div id="pgDeduct" class="page">
+    <button class="back" onclick="show('pgHome')">← Back</button>
+    <div class="card">
+      <div class="card-title">Deduct Stock</div>
+      <div id="deductContainer"></div>
+      <button class="add-more" onclick="addRow('deduct')">+ Add Another Item</button>
+      <div class="divider"></div>
+      <button class="primary danger-btn" id="deductBtn" onclick="submitBulk('deduct')">Update Stock</button>
+      <div id="deduct_res"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── DATA ── */
+const MAT={
+  Tiles:{
+    "4x2":["J-ALFIO GREY","J-CRISTILO GREY","J- SOFITEL RIVER SAND","J- BROKEN HEARTH","J- SOFITEL ICED SILVER","J- ASTERIX LIGHT","J- ASTERIX DARK","J- BIJOUX ONYX GREY","J- SOLITER ESTER","NUVOLA BIANCO","POLARIS BEIGE","J- ORNATO PINK","EVA OSCAR","CRIST WHITE","SPARKLE BIANCO","J- ELECTRA BEIGE","J-EQUITY SATVARIO","ATHENS GREY","ATHENS BEIGE","GOLDEN SPIDER","VERONA STEEL","VERONA GREY","VERONA CREMA","FRAGMENTO WHITE","AVENUE DAISY","VIDA BLACK","LIME PINE","M-TEXAS BEIGE","MONZA BEIGE","MULTISTONE","CEMENTO WHITE DECOR","SATUARIO WHITE DECOR","MARINA SATUARIO","GRADE BEJAG","GRADE LISALMI","CEMENTO WHITE","BRISTOL NATURAL","Z BLACK","SUPER WHITE","AURA PURE","WHITE PANDA","BRISTOL COFFEE","BLISSBURRY BROWN","FENDI GREY","DAYTON IVORY","OLIVER WHITE","SIERA BEIGE","BONNIE WHEAT","BLACK WONDER","EGRISI BROWN","EMPERADOR BROWN","KIM SKY","TITANIUM BLACK","BLACK SPIDER","BROSS GOLD","ELEGANT BLACK","T- ALKORA AQUA","CHAMBORD CAFE","CHAMBORD DARK","D-8027","D-3036","TOSCANA GREY","ONICE OCEAN BIANCO","ONYX WHITE","SATVARIO OCEAN","WHITE MERQUNA","GRIGO LUNA","SATVARIO PULIDO","TRIBECA MARFIL","SATVARIO PULIDO LINER","RANNIA CREMA","MYSTONE BLANCO","MYSTONE GREY","OPERA BIANCO","OPERA BEIGE","VINTAGE FABRIC NICKEL","FRESCO GEORGIO","ANDES AZUL DECORE","ANDES NERO DECORE"],
+    "64x32":["J- CRETA WHITE","J- STELO NATURAL","J- REINA SILVER","WHITE ONYX ENDLESS","PULPIS SAHARA","APRIKO BROWN","SKATE BIANCO","E-BURBERRY GREY","VCEPPO BEIGE","PIETRA BIANCO","RENIA BEIGE","ARDIA SILVER","MICHAL ANGILO","ARMANI BEIGE","PANDA NATURAL","OTTIMO BEIGE","NEW TELAS HG","B 1018 P"],
+    "18x12":["1018 F","1017","1018","1018 HL","1048 F","1047","1048","1048 HL","1056 F","1055","1056","1056 HL","1074 F","1073","1074","1074 HL","1090 F","1089","1090","1090 HL","1100 F","1099","1100","1100 HL","1286 F","1285","1286","1286 HL","1305","1306","1350","1366 F","1365","1366","1366 HL","1368 F","1367","1368","1368 HL","WHITE","1496","6103","2558 F","1352 F","2558 HL","1462 F","1461","1462","1462 HL","1584 F","1583","1584","1584 HL","1742 F","1741","1742","1742 HL","2506 F","2505","2506","2506 HL 2","2510 F","2509","2510","2510HL","2844 F","2843","2844","2844 HL","2857","2858 HL","2858 F","2536 F","6085 F","6085","6085 HL","6092 F","6091","6092","6092 HL","6095","6096","6096 F","3525","3525 HL","3525 F","1474 F"],
+    "16x16":["GEMS BROWN","MIDAS BEIGE","Nexa Light","NEXA IVORY","SAHARA MULTI","TURKEY SAND"],
+    "2x2":["WHITE","SANDY","MINT","1509","1518","5035","5040"]
+  },
+  Adhesive:{"Roff":["T-01","T-02","T-03"],"Ultratech":["CT","VT"]}
+};
+const SIZES={Tiles:["4x2","64x32","18x12","16x16","2x2"],Adhesive:["Roff","Ultratech"]};
+
+/* ── COMBOBOX ENGINE ── */
+const comboState={}; // id -> {names, activeIdx}
+
+function buildComboList(id,names,query=''){
+  const list=document.getElementById(`${id}_list`);
+  const q=query.trim().toUpperCase();
+  const filtered=q?names.filter(n=>n.toUpperCase().includes(q)):names;
+  if(!filtered.length){
+    list.innerHTML=`<div class="combo-empty">No match found</div>`;
+    comboState[id]={names,filtered:[],activeIdx:-1};
+    return;
+  }
+  list.innerHTML=filtered.map((n,i)=>{
+    const hi=q?n.replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'),'<mark>$1</mark>'):n;
+    return `<div class="combo-item" data-val="${n}" data-idx="${i}" onmousedown="selectCombo(event,'${id}')">${hi}</div>`;
+  }).join('');
+  comboState[id]={names,filtered,activeIdx:-1};
+}
+
+function openCombo(id){
+  const list=document.getElementById(`${id}_list`);
+  list.classList.add('open');
+  // rebuild with current query
+  const inp=document.getElementById(`${id}_input`);
+  buildComboList(id,comboState[id]?.names||[],inp.value);
+}
+
+function closeCombo(id){
+  document.getElementById(`${id}_list`).classList.remove('open');
+}
+
+function filterCombo(id){
+  const inp=document.getElementById(`${id}_input`);
+  buildComboList(id,comboState[id]?.names||[],inp.value);
+  document.getElementById(`${id}_list`).classList.add('open');
+  // clear hidden value since user is typing
+  document.getElementById(id).value='';
+}
+
+function selectCombo(e,id){
+  e.preventDefault();
+  const val=e.currentTarget.dataset.val;
+  document.getElementById(`${id}_input`).value=val;
+  document.getElementById(id).value=val;
+  closeCombo(id);
+}
+
+function comboKey(e,id){
+  const state=comboState[id];
+  if(!state||!state.filtered) return;
+  const items=document.querySelectorAll(`#${id}_list .combo-item`);
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    state.activeIdx=Math.min(state.activeIdx+1,items.length-1);
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    state.activeIdx=Math.max(state.activeIdx-1,0);
+  } else if(e.key==='Enter'){
+    e.preventDefault();
+    if(state.activeIdx>=0&&items[state.activeIdx]){
+      const val=items[state.activeIdx].dataset.val;
+      document.getElementById(`${id}_input`).value=val;
+      document.getElementById(id).value=val;
+      closeCombo(id);
+    }
+    return;
+  } else if(e.key==='Escape'){
+    closeCombo(id);return;
+  } else return;
+  items.forEach((el,i)=>{
+    el.classList.toggle('active',i===state.activeIdx);
+    if(i===state.activeIdx) el.scrollIntoView({block:'nearest'});
+  });
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('mousedown',e=>{
+  document.querySelectorAll('.combo-list.open').forEach(list=>{
+    const id=list.id.replace('_list','');
+    if(!list.contains(e.target)&&e.target.id!==`${id}_input`){
+      closeCombo(id);
+      // If nothing selected, clear input
+      const hidden=document.getElementById(id);
+      const inp=document.getElementById(`${id}_input`);
+      if(!hidden.value) inp.value='';
+    }
+  });
+});
+
+function initCombo(id,names){
+  comboState[id]={names,filtered:names,activeIdx:-1};
+  buildComboList(id,names,'');
+}
+
+function resetCombo(id,names){
+  document.getElementById(`${id}_input`).value='';
+  document.getElementById(id).value='';
+  initCombo(id,names);
+}
+
+/* ── NAV ── */
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ── SIZE/NAME SYNC ── */
+function syncSizes(cid,sid,nid){
+  const cat=document.getElementById(cid).value;
+  document.getElementById(sid).innerHTML=SIZES[cat].map(s=>`<option value="${s}">${s}</option>`).join('');
+  loadCombo(cid,sid,nid);
+}
+
+function loadCombo(cid,sid,nid){
+  const cat=document.getElementById(cid).value,size=document.getElementById(sid).value;
+  const names=(MAT[cat]||{})[size]||[];
+  resetCombo(nid,names);
+}
+
+/* ── ROW BUILDER ── */
+let counts={add:0,deduct:0};
+
+function addRow(type){
+  const idx=counts[type]++;
+  const p=`${type}_${idx}`;
+  const ds=SIZES.Tiles,dn=MAT.Tiles[ds[0]]||[];
+  const sizeOpts=ds.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+  document.getElementById(`${type}Container`).insertAdjacentHTML('beforeend',`
+<div class="item-row" id="row_${p}">
+  <div class="row-hd">
+    <span class="row-tag">Item ${idx+1}</span>
+    <button class="del-btn" onclick="document.getElementById('row_${p}').remove()">✕</button>
+  </div>
+  <div class="field"><label>Category</label>
+    <select id="${p}_cat" onchange="rowCat('${p}')">
+      <option value="Tiles">Tiles</option>
+      <option value="Adhesive">Adhesive</option>
+    </select>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>Size</label>
+      <select id="${p}_size" onchange="rowSize('${p}')">${sizeOpts}</select>
+    </div>
+    <div class="field"><label>Material</label>
+      <div class="combo" id="combo_${p}_name">
+        <input class="combo-input" id="${p}_name_input" placeholder="Search…" autocomplete="off"
+          oninput="filterCombo('${p}_name')"
+          onfocus="openCombo('${p}_name')"
+          onkeydown="comboKey(event,'${p}_name')">
+        <span class="combo-arrow">▼</span>
+        <div class="combo-list" id="${p}_name_list"></div>
+      </div>
+      <input type="hidden" id="${p}_name">
+    </div>
+  </div>
+  <div class="field"><label>Quantity</label>
+    <input type="number" id="${p}_qty" placeholder="0" min="1">
+  </div>
+</div>`);
+
+  initCombo(`${p}_name`, dn);
+}
+
+function rowCat(p){
+  const cat=document.getElementById(`${p}_cat`).value;
+  document.getElementById(`${p}_size`).innerHTML=SIZES[cat].map(s=>`<option value="${s}">${s}</option>`).join('');
+  rowSize(p);
+}
+
+function rowSize(p){
+  const cat=document.getElementById(`${p}_cat`).value;
+  const size=document.getElementById(`${p}_size`).value;
+  const names=(MAT[cat]||{})[size]||[];
+  resetCombo(`${p}_name`,names);
+}
+
+/* ── API: CHECK ── */
+async function checkStock(){
+  const btn=document.getElementById('checkBtn'),res=document.getElementById('check_res');
+  const category=document.getElementById('c_cat').value;
+  const size=document.getElementById('c_size').value;
+  const name=document.getElementById('c_name').value;
+  if(!name){res.innerHTML=errBox('Please select a material from the list.');return}
+  btn.innerHTML='<div class="spin"></div>';btn.disabled=true;res.innerHTML='';
+  try{
+    const r=await fetch('/check_stock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category,size,name})});
+    const d=await r.json();
+    res.innerHTML=d.success
+      ?`<div class="result r-info"><div class="mat">${name}</div><div class="sub">${category} · ${size}</div><div class="qty">${d.stock}</div><div class="sub">units in stock</div></div>`
+      :errBox(d.message||'Material not found.');
+  }catch(e){res.innerHTML=errBox('Server unreachable. Is Flask running?')}
+  btn.innerHTML='Check Stock';btn.disabled=false;
+}
+
+/* ── API: BULK ── */
+async function submitBulk(type){
+  const isAdd=type==='add';
+  const btn=document.getElementById(isAdd?'addBtn':'deductBtn');
+  const resEl=document.getElementById(`${type}_res`);
+  const rows=document.getElementById(`${type}Container`).querySelectorAll('.item-row');
+  const items=[];
+
+  for(const row of rows){
+    const id=row.id.replace('row_','');
+    const category=document.getElementById(`${id}_cat`).value;
+    const size=document.getElementById(`${id}_size`).value;
+    const name=document.getElementById(`${id}_name`).value;
+    const qty=parseInt(document.getElementById(`${id}_qty`).value);
+    if(!name){resEl.innerHTML=errBox('Select a material for every row.');return}
+    if(!qty||qty<=0){resEl.innerHTML=errBox('Enter a valid quantity for every row.');return}
+    items.push({category,size,name,qty});
+  }
+
+  if(!items.length){resEl.innerHTML=errBox('Add at least one item.');return}
+  btn.innerHTML='<div class="spin"></div>';btn.disabled=true;resEl.innerHTML='';
+
+  try{
+    const r=await fetch(isAdd?'/bulk_add_stock':'/bulk_deduct_stock',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(items)
+    });
+    const d=await r.json();
+    if(d.success){
+      resEl.innerHTML=`<div class="result r-success"><div class="r-msg">✓ ${d.message}</div><div>${items.length} item(s) updated in Google Sheet.</div></div>`;
+      document.getElementById(`${type}Container`).querySelectorAll('input[type="number"]').forEach(i=>i.value='');
+    } else resEl.innerHTML=errBox(d.message||'Something went wrong.');
+  }catch(e){resEl.innerHTML=errBox('Server unreachable. Is Flask running?')}
+  btn.innerHTML=isAdd?'Save Stock':'Update Stock';btn.disabled=false;
+}
+
+function errBox(m){return`<div class="result r-error"><div class="r-msg">⚠ Error</div><div>${m}</div></div>`}
+
+/* ── INIT ── */
+window.onload=function(){
+  syncSizes('c_cat','c_size','c_name');
+  addRow('add');
+  addRow('deduct');
+  show('pgHome');
+};
+</script>
+</body>
+</html>
